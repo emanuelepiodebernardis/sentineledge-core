@@ -108,6 +108,18 @@ python scripts/run_gateway.py --detector kan \
     --model data/kan_params.npz --iface eth0        # needs root + scapy
 ```
 
+**Name the attack class (V2).** Train on the TON_IoT `type` column and run the
+gateway with `--multiclass` to get `scanning` / `dos` / `ddos` / … instead of a
+generic "attack", with per-class threat scoring. See
+[`docs/multiclass.md`](docs/multiclass.md) for the real numbers and an honest
+note on the feature-space trade-off.
+
+```bash
+make train-multiclass        # LightGBM on `type`  -> data/multiclass_lightgbm.joblib
+python scripts/run_gateway.py --detector lightgbm --multiclass \
+    --model data/multiclass_lightgbm.joblib --pcap capture.pcap
+```
+
 Bring up the secured stack (TLS MQTT broker + gateway):
 
 ```bash
@@ -152,7 +164,7 @@ sentineledge-core/
 
 ---
 
-## The CV
+## On the CV (defensible, no inflation)
 
 > Designed and deployed a lightweight AI-based Intrusion Detection System for
 > resource-constrained IoT devices (Arduino Mega 2560, ESP32-C3). Built a

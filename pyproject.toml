@@ -40,6 +40,9 @@ line-length = 100
 "scripts/demo_offline.py" = ["E402"]
 "scripts/train_example.py" = ["E402"]
 "scripts/export_kan.py" = ["E402"]
+"scripts/train_multiclass.py" = ["E402", "E702"]
+"scripts/export_kan_multiclass.py" = ["E402", "E702"]
+"scripts/conn_log_from_tshark.py" = ["E402", "E702"]
 # Compact, deliberate packet-construction one-liners.
 "scripts/make_sample_capture.py" = ["E402", "E702"]
 # Compact, deliberate test setup lines.

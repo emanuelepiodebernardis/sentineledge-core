@@ -56,3 +56,7 @@ above are concrete evidence.
 2 (order test) ──> guards 1 and 4
 5, 6 ──> presentation, after 4
 ```
+
+## V2 progress
+
+- **Multiclass detection** ✅ *done*. `MulticlassSklearnDetector` + `KANMulticlassDetector` behind `DetectionRegistry.load_multiclass`, gateway `--multiclass`, training/export scripts, tests. Real (unified-10): LightGBM acc 0.761 / macro-F1 0.735; single-layer KAN acc 0.643 (100% serving faithfulness). See `docs/multiclass.md`. Activates the dormant per-class severity/threat scoring.

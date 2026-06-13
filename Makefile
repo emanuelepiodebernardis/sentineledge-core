@@ -1,4 +1,4 @@
-.PHONY: install test parity parity-real demo train export-kan gen-feature-order lint clean
+.PHONY: install test parity parity-real demo train train-multiclass export-kan export-kan-multiclass gen-feature-order lint clean
 install:
 	pip install -r requirements-dev.txt
 test:
@@ -12,8 +12,12 @@ demo:
 	PYTHONPATH=. python scripts/demo_offline.py --detector lightgbm --model data/binary_lightgbm.joblib
 train:
 	PYTHONPATH=. python scripts/train_example.py
+train-multiclass:
+	PYTHONPATH=. python scripts/train_multiclass.py
 export-kan:
 	PYTHONPATH=. python scripts/export_kan.py
+export-kan-multiclass:
+	PYTHONPATH=. python scripts/export_kan_multiclass.py
 gen-feature-order:
 	PYTHONPATH=. python scripts/gen_feature_order.py
 lint:

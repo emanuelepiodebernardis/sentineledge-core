@@ -290,3 +290,114 @@ def test_real_pcap_parity_with_kan_backend(tmp_path):
     assert rep.n_matched == 3
     assert rep.decision_agreement is not None  # KAN produced decisions on both sides
     assert max(rep.per_field_rel_error.values()) < 1e-6
+
+
+# --------------------------------------------------------------------------- #
+# V2 — multiclass detection (named attack class + per-class severity)          #
+# --------------------------------------------------------------------------- #
+
+def test_kan_multiclass_params_roundtrip(tmp_path):
+    from sentineledge.detection import KANMulticlassParams, KANMulticlassDetector
+    rng = np.random.RandomState(0)
+    classes = ["normal", "scanning", "dos", "ddos"]
+    params = KANMulticlassParams(
+        coeffs=rng.randn(10, len(classes), 9) * 0.1, class_names=classes,
+        x_min=-3.5, x_max=3.5,
+        feat_mean=rng.randn(10), feat_std=np.abs(rng.randn(10)) + 0.5, clip=3.5,
+    )
+    p = tmp_path / "kan_mc.npz"
+    params.save(p)
+    det = KANMulticlassDetector.from_npz(p)
+
+    assert det.class_names == classes
+    recs = [{"src_bytes": 14000, "dst_bytes": 400, "src_pkts": 300, "dst_pkts": 5,
+             "duration": 0.5, "proto": "tcp"},
+            {"src_bytes": 3000, "dst_bytes": 3000, "src_pkts": 40, "dst_pkts": 40,
+             "duration": 8.0, "proto": "udp"}]
+    feats = raw_records_to_unified(recs)
+    proba = det.predict_proba(feats)
+    assert proba.shape == (2, 4)
+    assert np.allclose(proba.sum(axis=1), 1.0)           # softmax rows sum to 1
+    cls = det.predict_class(feats)
+    assert set(cls).issubset(set(classes))
+    # deterministic across reloads
+    assert np.array_equal(cls, KANMulticlassDetector.from_npz(p).predict_class(feats))
+
+
+def _tiny_multiclass_pipeline():
+    """Small, fast multiclass pipeline (no lightgbm) for serving-path tests."""
+    from sklearn.pipeline import Pipeline
+    from sklearn.tree import DecisionTreeClassifier
+    from sentineledge.feature_engine import (
+        build_unified_features_ton, build_unified_preprocessor, ALL_UNIFIED_FEATURES,
+    )
+    rng = np.random.RandomState(1)
+    n = 1600
+    y = np.array(["normal", "scanning", "dos", "ddos"])[rng.randint(0, 4, n)]
+    prof = {"normal": (3000, 3000, 40, 40, 8.0), "scanning": (600, 200, 8, 3, 0.4),
+            "dos": (9000, 1200, 200, 20, 1.5), "ddos": (14000, 400, 300, 5, 0.5)}
+    rows = []
+    for c in y:
+        sb, db, sp, dp, du = prof[c]
+        rows.append({"src_bytes": int(sb * (0.6 + rng.rand())),
+                     "dst_bytes": int(db * (0.6 + rng.rand())),
+                     "src_pkts": max(1, int(sp * (0.6 + rng.rand()))),
+                     "dst_pkts": max(1, int(dp * (0.6 + rng.rand()))),
+                     "duration": du * (0.6 + rng.rand()), "proto": "tcp"})
+    raw = pd.DataFrame(rows)
+    X = build_unified_features_ton(raw)[ALL_UNIFIED_FEATURES]
+    pipe = Pipeline([("preprocessor", build_unified_preprocessor()),
+                     ("model", DecisionTreeClassifier(max_depth=6, random_state=0))])
+    pipe.fit(X, y)
+    return pipe
+
+
+def test_multiclass_sklearn_detector_activates_per_class_severity(tmp_path):
+    import joblib
+    from sentineledge.detection import DetectionRegistry
+    from sentineledge.feature_engine import build_unified_features_ton, ALL_UNIFIED_FEATURES
+
+    path = tmp_path / "mc.joblib"
+    joblib.dump(_tiny_multiclass_pipeline(), path)
+    reg = DetectionRegistry.load_multiclass("tree", path)
+    assert reg.is_multiclass
+    assert set(reg.class_names) == {"normal", "scanning", "dos", "ddos"}
+
+    raw = pd.DataFrame({
+        "src_bytes": [14000, 600, 3000], "dst_bytes": [400, 200, 3000],
+        "src_pkts": [300, 8, 40], "dst_pkts": [5, 3, 40],
+        "duration": [0.5, 0.4, 8.0], "proto": ["tcp", "tcp", "udp"]})
+    X = build_unified_features_ton(raw)[ALL_UNIFIED_FEATURES]
+    proba = reg.predict_proba_mc(X)
+    assert proba.shape == (3, 4)
+    patt = reg.p_attack(X)
+    assert np.all((patt >= 0) & (patt <= 1))
+    # threat score must respect per-class severity ordering: ddos > scanning
+    t_ddos = threat_score(1.0, "ddos")
+    t_scan = threat_score(1.0, "scanning")
+    assert t_ddos > t_scan and t_scan > 0
+
+
+def test_gateway_multiclass_emits_named_classes(tmp_path):
+    pytest.importorskip("scapy")
+    import sys, importlib.util, joblib
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location(
+        "make_sample_capture", root / "scripts" / "make_sample_capture.py")
+    msc = importlib.util.module_from_spec(spec); sys.modules["make_sample_capture"] = msc
+    spec.loader.exec_module(msc)
+    pcap = tmp_path / "s.pcap"
+    msc.build_pcap(str(pcap))
+
+    path = tmp_path / "mc.joblib"
+    joblib.dump(_tiny_multiclass_pipeline(), path)
+    from gateway.service import Gateway, GatewayConfig
+    gw = Gateway(GatewayConfig(detector_kind="tree", detector_path=str(path),
+                               multiclass=True, threshold=0.5))
+    gw.run_pcap(str(pcap))
+    # every emitted event carries a real class name (never the binary "attack"),
+    # never "normal", and a threat score consistent with that class
+    for e in gw.events:
+        assert e.attack_class in {"scanning", "dos", "ddos"}
+        assert e.threat == threat_score(e.p_attack, e.attack_class)

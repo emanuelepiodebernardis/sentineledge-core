@@ -45,14 +45,20 @@ switch ($Target) {
   "train" {
     & $PY scripts\train_example.py
   }
+  "train-multiclass" {
+    & $PY scripts\train_multiclass.py
+  }
   "export-kan" {
     & $PY scripts\export_kan.py
+  }
+  "export-kan-multiclass" {
+    & $PY scripts\export_kan_multiclass.py
   }
   "gen-feature-order" {
     & $PY scripts\gen_feature_order.py
   }
   default {
     Write-Host "Unknown target: $Target" -ForegroundColor Yellow
-    Write-Host "Available: install  install-full  test  parity  parity-real  demo  train  export-kan  gen-feature-order"
+    Write-Host "Available: install  install-full  test  parity  parity-real  demo  train  train-multiclass  export-kan  export-kan-multiclass  gen-feature-order"
   }
 }

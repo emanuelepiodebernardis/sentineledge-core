@@ -2,6 +2,12 @@
 from .registry import (  # noqa: F401
     DetectionRegistry, SklearnDetector, KANDetector,
     KANChebyshevParams, Detector,
+    MulticlassDetector, MulticlassSklearnDetector,
+    KANMulticlassDetector, KANMulticlassParams,
 )
-__all__ = ["DetectionRegistry", "SklearnDetector", "KANDetector",
-           "KANChebyshevParams", "Detector"]
+__all__ = [
+    "DetectionRegistry", "SklearnDetector", "KANDetector",
+    "KANChebyshevParams", "Detector",
+    "MulticlassDetector", "MulticlassSklearnDetector",
+    "KANMulticlassDetector", "KANMulticlassParams",
+]
