@@ -1,0 +1,40 @@
+{
+  "produced_by": "scripts/train_multiclass.py",
+  "source": "data\\train_test_network.csv",
+  "is_real_data": true,
+  "feature_space": [
+    "bytes_total",
+    "bytes_src",
+    "bytes_dst",
+    "pkts_total",
+    "byte_asymmetry",
+    "pkt_asymmetry",
+    "payload_mean_fwd",
+    "payload_mean_bwd",
+    "flow_duration_sec",
+    "flow_rate",
+    "proto_unified",
+    "service_unified",
+    "conn_state_unified"
+  ],
+  "metrics": {
+    "mode": "REAL",
+    "accuracy": 0.761,
+    "macro_f1": 0.735,
+    "weighted_f1": 0.7646,
+    "n_train": 168834,
+    "n_test": 42209,
+    "classes": [
+      "backdoor",
+      "ddos",
+      "dos",
+      "injection",
+      "mitm",
+      "normal",
+      "password",
+      "ransomware",
+      "scanning",
+      "xss"
+    ]
+  }
+}

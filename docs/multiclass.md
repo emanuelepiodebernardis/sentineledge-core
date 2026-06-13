@@ -52,7 +52,36 @@ matters most for triage. Full fine-grained 10-class fidelity would require a
 richer feature set (the thesis's higher multiclass numbers use the full ~95
 features), trading away live servability.
 
-## Reproduce
+## Live on real captured traffic
+
+Running the multiclass gateway over the real phone-scan capture
+(`attack_lab/capture.pcap`, 4,425 packets, 1,074 flows) classifies 1,066 attack
+flows as:
+
+| Class | Flows | Threat (p≈1) |
+|---|---|---|
+| scanning | 862 | 40 |
+| backdoor | 176 | 95 |
+| dos | 14 | 80 |
+| password | 5 | 60 |
+| mitm | 3 | 68 |
+| ddos | 3 | 90 |
+| injection | 3 | 60 |
+
+Two things this shows:
+
+1. **The dominant label is correct.** The capture *was* an nmap scan, and
+   `scanning` is by far the most-predicted class (862/1,066) — the system reads
+   the nature of the traffic correctly, and the per-class threat scoring is live
+   (a `scanning` scores 40, a `backdoor` 95).
+2. **The feature-space limitation, observed in the wild.** 176 scan flows are
+   mislabelled `backdoor` — scan and backdoor both look like short, asymmetric
+   TCP connections, and the unified 10 features cannot separate them. This is the
+   exact confusion the section above predicts, now demonstrated on real traffic
+   rather than only argued. It is also the natural motivation for the next step
+   (online SHAP: showing *why* a flow was placed in a class).
+
+
 
 ```bash
 # real models (needs data/train_test_network.csv)
