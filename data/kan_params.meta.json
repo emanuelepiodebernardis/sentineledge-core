@@ -1,0 +1,22 @@
+{
+  "produced_by": "scripts/export_kan.py",
+  "source": "data\\train_test_network.csv",
+  "is_real_data": true,
+  "model": "single-layer Chebyshev KAN (binary)",
+  "degree": 8,
+  "clip": 3.5,
+  "feature_space": [
+    "bytes_total",
+    "bytes_src",
+    "bytes_dst",
+    "pkts_total",
+    "byte_asymmetry",
+    "pkt_asymmetry",
+    "payload_mean_fwd",
+    "payload_mean_bwd",
+    "flow_duration_sec",
+    "flow_rate"
+  ],
+  "faithfulness_agreement": 1.0,
+  "note": "Regenerate with: make export-kan  (or --csv <TON_IoT.csv>)"
+}

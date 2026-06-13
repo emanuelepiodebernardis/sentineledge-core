@@ -1,0 +1,13 @@
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+scikit-learn>=1.3
+joblib>=1.3
+# optional backends used by some detectors / training
+lightgbm>=4.0
+# live capture (gateway live mode) — not needed for PCAP/offline/CI
+scapy>=2.5
+# event bus
+paho-mqtt>=1.6
+# explainability (gateway-side only)
+shap>=0.44

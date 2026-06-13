@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.joblib
+!data/binary_lightgbm.joblib
+*.npz
+*.pcap
+*.log
+conn.log
+deploy/mosquitto/certs/
+deploy/mosquitto/passwd
+.venv/
+data/*.csv

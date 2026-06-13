@@ -1,0 +1,16 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install numpy pandas scipy scikit-learn joblib pytest ruff scapy
+      - name: Unit tests
+        run: PYTHONPATH=. pytest tests/ -q
+      - name: Feature-parity self-test
+        run: PYTHONPATH=. python scripts/run_parity.py --self-test
+      - name: Lint
+        run: ruff check sentineledge gateway || true

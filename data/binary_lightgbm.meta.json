@@ -1,0 +1,9 @@
+{
+  "produced_by": "iot-audit (author's thesis repo) — reproducible via scripts/train_example.py",
+  "source_repo": "https://github.com/emanuelepiodebernardis/iot-audit",
+  "dataset": "TON_IoT network, 211043 flows (Moustafa et al., UNSW Canberra, CC BY 4.0)",
+  "feature_space": "unified 10-feature (build_unified_features_ton) + 3 categorical",
+  "pipeline": "ColumnTransformer(unified preprocessor) -> LGBMClassifier",
+  "verified_metrics_on_full_dataset": {"accuracy": 0.9699, "f1": 0.9806, "roc_auc": 0.9837},
+  "note": "Regenerate with: make train  (auto-detects data/train_test_network.csv)"
+}

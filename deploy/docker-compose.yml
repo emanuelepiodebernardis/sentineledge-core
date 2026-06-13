@@ -1,0 +1,33 @@
+# SentinelEdge V1 stack: a TLS MQTT broker + the gateway.
+# The dashboard (Grafana) and a Raspberry gateway image are V2 — kept out of
+# the V1 compose deliberately so this file does exactly what V1 claims.
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    ports:
+      - "8883:8883"   # TLS only; 1883 intentionally not exposed
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/certs:/mosquitto/certs:ro
+      - ./mosquitto/passwd:/mosquitto/config/passwd:ro
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    depends_on: [broker]
+    environment:
+      SE_MQTT_HOST: broker
+      SE_MQTT_PORT: "8883"
+      SE_MQTT_CA: /certs/ca.crt
+      SE_MQTT_USER: gateway
+      SE_MQTT_PASS: change-me
+      SE_HMAC_KEY: change-me-too
+    volumes:
+      - ./mosquitto/certs:/certs:ro
+      - ../data:/data:ro
+    # Replace with a real --pcap or --iface and your model path.
+    command: >
+      python scripts/run_gateway.py --detector lightgbm
+      --model /data/binary_lightgbm.joblib --pcap /data/sample.pcap --publish
