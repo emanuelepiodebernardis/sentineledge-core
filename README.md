@@ -73,7 +73,7 @@ make parity                  # -> rel-error 0.0, SELF-TEST: PASS
 make parity-real             # generates a real sample.pcap + Zeek conn.log, runs parity
 
 # 2) run the unit suite
-make test                    # 11 passed
+make test                    # 16 passed
 
 # 3) see the whole pipeline run on synthetic traffic with a real trained model
 #    (drop a thesis model into data/, e.g. binary_lightgbm.joblib)
