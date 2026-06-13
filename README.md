@@ -152,7 +152,7 @@ sentineledge-core/
 
 ---
 
-## On the CV (defensible, no inflation)
+## The CV
 
 > Designed and deployed a lightweight AI-based Intrusion Detection System for
 > resource-constrained IoT devices (Arduino Mega 2560, ESP32-C3). Built a
